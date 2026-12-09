@@ -1,5 +1,6 @@
 import http from "k6/http";
 import { randomBytes } from "k6/crypto";
+import { summarize } from "../summary.js";
 
 const RPS = __ENV.RPS ? parseInt(__ENV.RPS) : 5;
 const TRACING_ENABLED = __ENV.TRACING !== "off";
@@ -45,4 +46,8 @@ export default function () {
       traceparent: traceHeader,
     },
   });
+}
+
+export function handleSummary(data) {
+  return summarize(data);
 }

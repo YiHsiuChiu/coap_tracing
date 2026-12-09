@@ -1,5 +1,4 @@
 const Span = require('../span/span.js');
-const CPUMonitor = require('../cpuMonitor.js');
 const http = require('http');
 const config = require('../config.js');
 
@@ -86,18 +85,13 @@ serverA.listen(HTTP_PORT, () => {
   // console.log(`Server A is listening on port ${HTTP_PORT}`);
 });
 
+if (require.main === module) {
+  const CPUMonitor = require('../cpuMonitor.js');
+  const cpuMonitor = new CPUMonitor('IoT-Server');
+  cpuMonitor.start();
 
-// === CPU 監控設置 ===
-const cpuMonitor = new CPUMonitor('IoT-Server');
-cpuMonitor.start();
-
-// === 程式結束時的處理 ===
-process.on('SIGINT', () => {
-  // console.log('Received SIGINT. Shutting down gracefully...');
-  
-  // 停止 CPU 監控
-  cpuMonitor.stop();
-  
-  // 正式退出
-  process.exit();
-});
+  process.on('SIGINT', () => {
+    cpuMonitor.stop();
+    process.exit();
+  });
+}

@@ -21,11 +21,11 @@
 
 每次擇一版本啟動，切換版本時先結束這三個 Node.js 程序。
 
-| 執行位置 | HTTP | CoAP | CoAP-opt |
-| --- | --- | --- | --- |
-| MacBook 的 span backend | `node http/spans_handler.js` | `node coap/spans_handler.js` | `node coap-opt/spans_handler.js` |
-| Raspberry Pi 3B+ 的 IoT device | `node http/httpServer.js` | `node coap/coapServer.js` | `node coap-opt/coapServer.js` |
-| Raspberry Pi 4B 的 gateway | `node http/gateway.js` | `node coap/gateway.js` | `node coap-opt/gateway.js` |
+| 執行位置 | HTTP | HTTP（停用 CPU 監測） | CoAP | CoAP-opt |
+| --- | --- | --- | --- | --- |
+| MacBook 的 span backend | `node http/spans_handler.js` | `node http/spans_handler.js` | `node coap/spans_handler.js` | `node coap-opt/spans_handler.js` |
+| Raspberry Pi 3B+ 的 IoT device | `node http/httpServer.js` | `node http/httpServer-no-cpu.js` | `node coap/coapServer.js` | `node coap-opt/coapServer.js` |
+| Raspberry Pi 4B 的 gateway | `node http/gateway.js` | `node http/gateway-no-cpu.js` | `node coap/gateway.js` | `node coap-opt/gateway.js` |
 
 在 MacBook 的另一個終端機執行 k6。以下是各 executor 的參數範例。
 
@@ -38,7 +38,11 @@ k6 run -e GATEWAY_HOST=192.168.50.142 -e GATEWAY_PORT=3000 \
   -e RPS=10 k6/constant-rps/k6-constant.js
 ```
 
-固定 VU 的 JSON 可用 `OUTDIR` 指定位置，預設為 `vus-throughput-out/`。固定 RPS 腳本預設跑 20 秒，預先配置 3 個 VU，上限 18 個 VU。核對實際送出的速率時可查看 `dropped_iterations`。
+兩支腳本的測試結果只輸出到終端機，包含 HTTP 請求數與速率、平均延遲、失敗率和迭代數。固定 VU 也會照原格式將單行 CSV 輸出到 stdout。
+
+固定 RPS 腳本預設跑 20 秒，預先配置 3 個 VU，上限 18 個 VU。核對實際送出的速率時，可查看摘要中的 `Dropped iterations`。
+
+如要在瀏覽器查看即時結果，在任一 `k6 run` 指令前加上 `K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_PERIOD=2s`，啟動後開啟 <http://localhost:5665>。測試完成時可從儀表板的 **Report** 選單匯出 HTML 報告。
 
 ## Context Pruning only
 
@@ -50,7 +54,7 @@ k6 run -e GATEWAY_HOST=192.168.50.142 -e GATEWAY_PORT=3000 \
 | Raspberry Pi 3B+ 的 CoAP IoT device | `node coap-opt-pruning-only/coapServer.js` |
 | Raspberry Pi 4B 的 gateway | `node coap-opt-pruning-only/gateway.js` |
 
-使用上面的固定 VU 或固定 RPS 指令發送帶 `traceparent` 的請求。固定 VU 可設定 `-e OUTDIR=coap-opt-pruning-only-out`，以保留各組的個別輸出。
+使用上面的固定 VU 或固定 RPS 指令發送帶 `traceparent` 的請求。
 
 ## 無追蹤 baseline
 
@@ -61,12 +65,12 @@ k6 run -e GATEWAY_HOST=192.168.50.142 -e GATEWAY_PORT=3000 \
 | Raspberry Pi 3B+ 的 IoT device | `node http-no-tracing/httpServer.js` | `node coap-no-tracing/coapServer.js` |
 | Raspberry Pi 4B 的 gateway | `node http-no-tracing/gateway.js` | `node coap-no-tracing/gateway.js` |
 
-在 MacBook 執行 k6 時加上 `-e TRACING=off`，便會送出沒有 `traceparent` 的請求。以下為 CoAP 無追蹤組的範例，執行 HTTP 無追蹤組時可把 `OUTDIR` 設為 `http-no-tracing-out`。
+在 MacBook 執行 k6 時加上 `-e TRACING=off`，便會送出沒有 `traceparent` 的請求。以下為 CoAP 無追蹤組的範例。
 
 ```bash
 k6 run -e GATEWAY_HOST=192.168.50.142 -e GATEWAY_PORT=3000 \
   -e TRACING=off -e TARGET_VUS=6 -e TEST_DURATION=30s \
-  -e OUTDIR=coap-no-tracing-out k6/constant-vus/throughput-vus.js
+  k6/constant-vus/throughput-vus.js
 
 k6 run -e GATEWAY_HOST=192.168.50.142 -e GATEWAY_PORT=3000 \
   -e TRACING=off -e RPS=10 k6/constant-rps/k6-constant.js
