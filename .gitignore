@@ -130,3 +130,6 @@ dist
 .pnp.*
 
 package-lock.json
+
+# Generated tracing data
+**/data/spans.json
