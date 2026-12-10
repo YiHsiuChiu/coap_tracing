@@ -1,6 +1,5 @@
 const http = require('http');
 const coap = require('coap');
-const CPUMonitor = require('../cpuMonitor.js');
 const config = require('../config.js');
 
 const server = http.createServer((req, res) => {
@@ -42,9 +41,13 @@ server.listen(config.gateway.ports.http, () => {
   console.log(`CoAP gateway HTTP endpoint listening on port ${config.gateway.ports.http}`);
 });
 
-const cpuMonitor = new CPUMonitor('Gateway');
-cpuMonitor.start();
-process.once('SIGINT', () => {
-  cpuMonitor.stop();
-  process.exit(0);
-});
+if (require.main === module) {
+  const CPUMonitor = require('../cpuMonitor.js');
+  const cpuMonitor = new CPUMonitor('Gateway');
+  cpuMonitor.start();
+
+  process.once('SIGINT', () => {
+    cpuMonitor.stop();
+    process.exit(0);
+  });
+}

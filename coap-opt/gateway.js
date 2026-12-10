@@ -1,7 +1,6 @@
 const http = require('http');
 const coap = require('coap');
 const Span = require('../span/span.js');
-const CPUMonitor = require('../cpuMonitor.js');
 const config = require('../config.js');
 
 const serverIp = config.server.ip;
@@ -138,17 +137,13 @@ spanCollector.listen(COAP_SPAN_PORT, () => {
   // console.log(`Server A is listening on port ${COAP_SPAN_PORT}`);
 });
 
-// === CPU 監控設置 ===
-const cpuMonitor = new CPUMonitor('Gateway');
-cpuMonitor.start();
+if (require.main === module) {
+  const CPUMonitor = require('../cpuMonitor.js');
+  const cpuMonitor = new CPUMonitor('Gateway');
+  cpuMonitor.start();
 
-// === 程式結束時的處理 ===
-process.on('SIGINT', () => {
-  // console.log('Received SIGINT. Shutting down gracefully...');
-  
-  // 停止 CPU 監控
-  cpuMonitor.stop();
-  
-  // 正式退出
-  process.exit();
-});
+  process.on('SIGINT', () => {
+    cpuMonitor.stop();
+    process.exit();
+  });
+}

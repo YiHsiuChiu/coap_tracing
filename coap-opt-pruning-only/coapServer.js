@@ -1,6 +1,5 @@
 const coap = require('coap');
 const ISpan = require('../span/iotSpan.js');
-const CPUMonitor = require('../cpuMonitor.js');
 const config = require('../config.js');
 
 const coapSpanServerIp = config.gateway.lanIp;
@@ -54,9 +53,13 @@ serverA.listen(COAP_PORT, () => {
   console.log(`Pruning-only CoAP device listening on port ${COAP_PORT}`);
 });
 
-const cpuMonitor = new CPUMonitor('CoAP-Server');
-cpuMonitor.start();
-process.once('SIGINT', () => {
-  cpuMonitor.stop();
-  process.exit(0);
-});
+if (require.main === module) {
+  const CPUMonitor = require('../cpuMonitor.js');
+  const cpuMonitor = new CPUMonitor('CoAP-Server');
+  cpuMonitor.start();
+
+  process.once('SIGINT', () => {
+    cpuMonitor.stop();
+    process.exit(0);
+  });
+}

@@ -1,5 +1,4 @@
 const coap = require('coap');
-const CPUMonitor = require('../cpuMonitor.js');
 const config = require('../config.js');
 
 const server = coap.createServer((req, res) => {
@@ -15,9 +14,13 @@ server.listen(config.server.port, () => {
   console.log(`CoAP IoT device listening on port ${config.server.port}`);
 });
 
-const cpuMonitor = new CPUMonitor('CoAP-Server');
-cpuMonitor.start();
-process.once('SIGINT', () => {
-  cpuMonitor.stop();
-  process.exit(0);
-});
+if (require.main === module) {
+  const CPUMonitor = require('../cpuMonitor.js');
+  const cpuMonitor = new CPUMonitor('CoAP-Server');
+  cpuMonitor.start();
+
+  process.once('SIGINT', () => {
+    cpuMonitor.stop();
+    process.exit(0);
+  });
+}

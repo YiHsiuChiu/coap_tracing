@@ -21,11 +21,13 @@
 
 每次擇一版本啟動，切換版本時先結束這三個 Node.js 程序。
 
-| 執行位置 | HTTP | HTTP（停用 CPU 監測） | CoAP | CoAP-opt |
-| --- | --- | --- | --- | --- |
-| MacBook 的 span backend | `node http/spans_handler.js` | `node http/spans_handler.js` | `node coap/spans_handler.js` | `node coap-opt/spans_handler.js` |
-| Raspberry Pi 3B+ 的 IoT device | `node http/httpServer.js` | `node http/httpServer-no-cpu.js` | `node coap/coapServer.js` | `node coap-opt/coapServer.js` |
-| Raspberry Pi 4B 的 gateway | `node http/gateway.js` | `node http/gateway-no-cpu.js` | `node coap/gateway.js` | `node coap-opt/gateway.js` |
+| 執行位置 | HTTP | CoAP | CoAP-opt |
+| --- | --- | --- | --- |
+| MacBook 的 span backend | `node http/spans_handler.js` | `node coap/spans_handler.js` | `node coap-opt/spans_handler.js` |
+| Raspberry Pi 3B+ 的 IoT device | `node http/httpServer.js` | `node coap/coapServer.js` | `node coap-opt/coapServer.js` |
+| Raspberry Pi 4B 的 gateway | `node http/gateway.js` | `node coap/gateway.js` | `node coap-opt/gateway.js` |
+
+不需量測 CPU 時，請使用[無 CPU 監測版本](#無-cpu-監測版本)的 gateway 和 IoT device 指令。
 
 在 MacBook 的另一個終端機執行 k6。以下是各 executor 的參數範例。
 
@@ -75,6 +77,19 @@ k6 run -e GATEWAY_HOST=192.168.50.142 -e GATEWAY_PORT=3000 \
 k6 run -e GATEWAY_HOST=192.168.50.142 -e GATEWAY_PORT=3000 \
   -e TRACING=off -e RPS=10 k6/constant-rps/k6-constant.js
 ```
+
+## 無 CPU 監測版本
+
+以下指令替換各組的 gateway 和 IoT device 啟動指令。有追蹤的組別繼續使用各自的 span backend，k6 參數沿用同組設定。
+
+| 實驗組 | Raspberry Pi 4B 的 gateway | Raspberry Pi 3B+ 的 IoT device |
+| --- | --- | --- |
+| HTTP | `node http/gateway-no-cpu.js` | `node http/httpServer-no-cpu.js` |
+| CoAP | `node coap/gateway-no-cpu.js` | `node coap/coapServer-no-cpu.js` |
+| CoAP-opt | `node coap-opt/gateway-no-cpu.js` | `node coap-opt/coapServer-no-cpu.js` |
+| Context Pruning only | `node coap-opt-pruning-only/gateway-no-cpu.js` | `node coap-opt-pruning-only/coapServer-no-cpu.js` |
+| HTTP 無追蹤 | `node http-no-tracing/gateway-no-cpu.js` | `node http-no-tracing/httpServer-no-cpu.js` |
+| CoAP 無追蹤 | `node coap-no-tracing/gateway-no-cpu.js` | `node coap-no-tracing/coapServer-no-cpu.js` |
 
 ## 副本調整
 

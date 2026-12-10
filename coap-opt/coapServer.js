@@ -1,6 +1,5 @@
 const coap = require('coap');
 const ISpan = require('../span/iotSpan.js');
-const CPUMonitor = require('../cpuMonitor.js');
 const config = require('../config.js');
 
 const coapSpanServerIp = config.gateway.lanIp;
@@ -71,17 +70,13 @@ serverA.listen(COAP_PORT, () => {
   console.log(`Server A is listening on port ${COAP_PORT}`);
 });
 
-// === CPU 監控設置 ===
-const cpuMonitor = new CPUMonitor('CoAP-Server');
-cpuMonitor.start();
+if (require.main === module) {
+  const CPUMonitor = require('../cpuMonitor.js');
+  const cpuMonitor = new CPUMonitor('CoAP-Server');
+  cpuMonitor.start();
 
-// === 程式結束時的處理 ===
-process.on('SIGINT', () => {
-  // console.log('Received SIGINT. Shutting down gracefully...');
-  
-  // 停止 CPU 監控
-  cpuMonitor.stop();
-  
-  // 正式退出
-  process.exit();
-});
+  process.on('SIGINT', () => {
+    cpuMonitor.stop();
+    process.exit();
+  });
+}

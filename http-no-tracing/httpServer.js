@@ -1,5 +1,4 @@
 const http = require('http');
-const CPUMonitor = require('../cpuMonitor.js');
 const config = require('../config.js');
 
 const server = http.createServer((req, res) => {
@@ -15,9 +14,13 @@ server.listen(config.server.port, () => {
   console.log(`HTTP IoT device listening on port ${config.server.port}`);
 });
 
-const cpuMonitor = new CPUMonitor('IoT-Server');
-cpuMonitor.start();
-process.once('SIGINT', () => {
-  cpuMonitor.stop();
-  process.exit(0);
-});
+if (require.main === module) {
+  const CPUMonitor = require('../cpuMonitor.js');
+  const cpuMonitor = new CPUMonitor('IoT-Server');
+  cpuMonitor.start();
+
+  process.once('SIGINT', () => {
+    cpuMonitor.stop();
+    process.exit(0);
+  });
+}

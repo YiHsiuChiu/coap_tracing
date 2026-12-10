@@ -1,7 +1,6 @@
 const http = require('http');
 const coap = require('coap');
 const Span = require('../span/span.js');
-const CPUMonitor = require('../cpuMonitor.js');
 const config = require('../config.js');
 
 const serverIp = config.server.ip;
@@ -175,9 +174,13 @@ const spanCollector = coap.createServer((req) => {
 
 spanCollector.listen(COAP_SPAN_PORT);
 
-const cpuMonitor = new CPUMonitor('Gateway');
-cpuMonitor.start();
-process.once('SIGINT', () => {
-  cpuMonitor.stop();
-  process.exit(0);
-});
+if (require.main === module) {
+  const CPUMonitor = require('../cpuMonitor.js');
+  const cpuMonitor = new CPUMonitor('Gateway');
+  cpuMonitor.start();
+
+  process.once('SIGINT', () => {
+    cpuMonitor.stop();
+    process.exit(0);
+  });
+}
