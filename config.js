@@ -13,7 +13,7 @@ const config = {
     port: parseInt(process.env.TRACING_BACKEND_PORT) || 3001,
   },
   gateway: {
-    ip: process.env.GATEWAY_IP || "192.168.4.163",
+    ip: process.env.GATEWAY_IP || "192.168.4.154",
     lanIp: process.env.GATEWAY_LAN_IP || "10.10.10.1",
     ports: {
       http: parseInt(process.env.HTTP_PORT) || 3000,
