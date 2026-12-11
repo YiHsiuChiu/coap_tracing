@@ -36,6 +36,10 @@ export const options = {
 
 // ====== 壓測主體 ======
 export default function () {
+  sendRequest();
+}
+
+export function sendRequest(tracestate) {
   const url = `http://${GATEWAY_HOST}:${GATEWAY_PORT}/`;
 
   if (!TRACING_ENABLED) {
@@ -49,11 +53,9 @@ export default function () {
 
   const traceHeader = `00-${traceId}-${spanId}-${traceFlags}`;
 
-  http.get(url, {
-    headers: {
-      traceparent: traceHeader,
-    },
-  });
+  const headers = { traceparent: traceHeader };
+  if (tracestate) headers.tracestate = tracestate;
+  http.get(url, { headers });
 }
 
 export function handleSummary(data) {

@@ -26,6 +26,10 @@ export const options = {
   },
 };
 export default function () {
+  sendRequest();
+}
+
+export function sendRequest(tracestate) {
   const gatewayHost = __ENV.GATEWAY_HOST;
   const gatewayPort = __ENV.GATEWAY_PORT;
   const url = `http://${gatewayHost}:${gatewayPort}/`;
@@ -41,11 +45,9 @@ export default function () {
   const spanId = toHex(rawSpanId);
   const traceHeader = `00-${traceId}-${spanId}-01`;
 
-  http.get(url, {
-    headers: {
-      traceparent: traceHeader,
-    },
-  });
+  const headers = { traceparent: traceHeader };
+  if (tracestate) headers.tracestate = tracestate;
+  http.get(url, { headers });
 }
 
 export function handleSummary(data) {

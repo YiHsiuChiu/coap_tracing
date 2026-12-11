@@ -58,6 +58,22 @@ k6 run -e GATEWAY_HOST=192.168.50.142 -e GATEWAY_PORT=3000 \
 
 使用上面的固定 VU 或固定 RPS 指令發送帶 `traceparent` 的請求。
 
+### 可設定 `tracestate` 的 k6 版本
+
+使用同一組 Context Pruning only 的 gateway、IoT device 和 span backend 指令。兩支 k6 腳本可擇一設定 `TRACESTATE`（直接指定 header 內容）或 `TRACESTATE_SIZE`（產生指定長度的 ASCII header 值）。`TRACESTATE_SIZE` 接受 `0` 或 `3` 到 `1024` bytes。`0`、未設定或 `TRACING=off` 時省略 `tracestate`。
+
+```bash
+k6 run -e GATEWAY_HOST=192.168.50.142 -e GATEWAY_PORT=3000 \
+  -e TARGET_VUS=6 -e TEST_DURATION=30s -e TRACESTATE_SIZE=256 \
+  k6/constant-vus/throughput-vus-tracestate.js
+
+k6 run -e GATEWAY_HOST=192.168.50.142 -e GATEWAY_PORT=3000 \
+  -e RPS=10 -e 'TRACESTATE=vendor=exp1,lab=coap' \
+  k6/constant-rps/k6-constant-tracestate.js
+```
+
+`tracestate` 隨 HTTP 請求送到 gateway，並寫入匯出的 gateway 與裝置 span。Gateway 到 IoT device 的請求沿用 13-byte option 2140 和函式庫產生的 Token。
+
 ## 無追蹤 baseline
 
 兩組都沿用相同的 gateway port、裝置 IP 與 port、GET 路徑、回應 `a` 和 CPU 監測。CoAP 組依然使用 Confirmable (CON) 請求。這兩組只啟動 gateway 與裝置程序，span backend 不需要啟動。
@@ -93,5 +109,5 @@ k6 run -e GATEWAY_HOST=192.168.50.142 -e GATEWAY_PORT=3000 \
 
 ## 副本調整
 
-- 移除 gateway 與裝置端依旗標判斷是否送 span 的分支，以及 CoAP option 2104 的 `tracestate` 處理。保留本地實驗原有的 wire format，包括 option 2140 的旗標位元組。HTTP 副本沿用一般 header 轉送行為，k6 請求只帶 `traceparent` 作為 tracing header。
+- 移除 gateway 與裝置端依旗標判斷是否送 span 的分支，以及 CoAP option 2104 的 `tracestate` 處理。保留本地實驗原有的 wire format，包括 option 2140 的旗標位元組。HTTP 副本沿用一般 header 轉送行為，預設 k6 請求只帶 `traceparent` 作為 tracing header。
 - 新增 `GATEWAY_LAN_IP` 覆寫設定，修正 `.env.example` 以對應現有預設位址和 port。Span handler 讀取同一個 backend port 設定，啟動時會建立自己的 `data/` 目錄。
